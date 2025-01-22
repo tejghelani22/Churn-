@@ -1,6 +1,5 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart2, Home, Target } from 'lucide-react';
+import { BarChart2, Home, Target, LogIn, UserPlus } from 'lucide-react';
 
 const Navbar = () => {
   return (
@@ -28,6 +27,22 @@ const Navbar = () => {
                 Predict
               </Link>
             </div>
+          </div>
+          <div className="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-4">
+            <Link
+              to="/login"
+              className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-gray-500 hover:text-gray-700"
+            >
+              <LogIn className="h-4 w-4 mr-1" />
+              Login
+            </Link>
+            <Link
+              to="/signup"
+              className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+            >
+              <UserPlus className="h-4 w-4 mr-1" />
+              Sign Up
+            </Link>
           </div>
         </div>
       </div>

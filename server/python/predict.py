@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
+from tensorflow.keras.models import load_model
 from google_play_scraper import reviews_all
 import pandas as pd
 import re
@@ -261,7 +262,6 @@ def process_reviews():
 #     return processed_data
 
 
-from tensorflow.keras.models import load_model
 
 # Path to your .h5 model file
 model_path = "model_birnn_lstm.h5"
@@ -314,7 +314,7 @@ def show_dashboard():
         
         # Calculate dashboard metrics
         dashboard_data = {
-            'churnProbability': float(results['Model_Prediction' * 1000].mean()),
+            'churnProbability': float(results['Model_Prediction'].mean()),  # Removed the *1000
             'positiveReviews': int(results[results['Sentiment'] == 'Positive'].shape[0]),
             'negativeReviews': int(results[results['Sentiment'] == 'Negative'].shape[0]),
             'factors': [
@@ -335,7 +335,7 @@ def show_dashboard():
         
         return jsonify({
             'status': 'success',
-            'results': [dashboard_data]  # Wrap in list as frontend expects array
+            'results': [dashboard_data]
         })
     except Exception as e:
         return jsonify({'error': f'Failed to load dashboard: {str(e)}'}), 500
