@@ -26,12 +26,6 @@ stop_words = set(stopwords.words('english'))
 lemmatizer = WordNetLemmatizer()
 analyzer = SentimentIntensityAnalyzer()
 
-
-# Initialize global variables
-stop_words = set(stopwords.words('english'))
-lemmatizer = WordNetLemmatizer()
-analyzer = SentimentIntensityAnalyzer()
-
 # Step 1: Remove duplicates
 def remove_duplicates(df, column):
     return df.drop_duplicates(subset=[column])
@@ -138,6 +132,7 @@ hindi_slang_dict = {
     'set hai': 'all good',
     'bawli': 'crazy girl'
 }
+
 def replace_hindi_slang(text):
     if isinstance(text, str):
         for slang, english_word in hindi_slang_dict.items():
@@ -148,7 +143,7 @@ def replace_hindi_slang(text):
 # Step 4: Remove emojis
 def remove_emoji(text):
     if isinstance(text, str):
-        emoji_pattern = re.compile("["
+        emoji_pattern = re.compile("[" 
                                    u"\U0001F600-\U0001F64F"  # emoticons
                                    u"\U0001F300-\U0001F5FF"  # symbols & pictographs
                                    u"\U0001F680-\U0001F6FF"  # transport & map symbols
@@ -313,10 +308,19 @@ def show_dashboard():
         results = pd.read_csv('model_results.csv')
         
         # Calculate dashboard metrics
+        positiveReviews = int(results[results['Sentiment'] == 'Positive'].shape[0])
+        negativeReviews = int(results[results['Sentiment'] == 'Negative'].shape[0])
+        totalReviews = positiveReviews + negativeReviews
+        
+        # Logging the values for debugging
+        print(f"Positive Reviews: {positiveReviews}, Negative Reviews: {negativeReviews}, Total Reviews: {totalReviews}")
+        
+        churnPercentage = float((negativeReviews / totalReviews)) if totalReviews > 0 else 0
+
         dashboard_data = {
-            'churnProbability': float(results['Model_Prediction'].mean()),  # Removed the *1000
-            'positiveReviews': int(results[results['Sentiment'] == 'Positive'].shape[0]),
-            'negativeReviews': int(results[results['Sentiment'] == 'Negative'].shape[0]),
+            'positiveReviews': positiveReviews,
+            'negativeReviews': negativeReviews,
+            'churnPercentage': churnPercentage,
             'factors': [
                 {
                     'name': 'Low Rating',
@@ -342,5 +346,5 @@ def show_dashboard():
 
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  
     app.run(debug=True)

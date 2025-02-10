@@ -15,7 +15,10 @@ function Dashboard() {
       setLoading(true);
       const response = await axios.get<{ status: string; results: DashboardData[] }>('http://127.0.0.1:5000/dashboard');
       if (response.data.status === 'success' && response.data.results.length > 0) {
-        setDashboardData(response.data.results[0]);
+        const { positiveReviews, negativeReviews } = response.data.results[0];
+        const churnPercentage = (negativeReviews / (positiveReviews + negativeReviews)) * 100;
+        setDashboardData({ ...response.data.results[0], churnPercentage });
+
       } else {
         setError('No dashboard data available');
       }
@@ -78,9 +81,9 @@ function Dashboard() {
           {/* Key Metrics */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div className="bg-blue-50 p-6 rounded-lg">
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Churn Probability</h3>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Churn Percentage</h3>
               <p className="text-3xl font-bold text-blue-600">
-                {(dashboardData.churnProbability * 100).toFixed(1)}%
+                {dashboardData.churnPercentage.toFixed(1)}%
               </p>
             </div>
             <div className="bg-green-50 p-6 rounded-lg">
