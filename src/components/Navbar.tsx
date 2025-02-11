@@ -33,6 +33,13 @@ const Navbar = () => {
                 <MessageSquare className="h-4 w-4 mr-1" />
                 AI Chat
               </Link>
+              <Link
+                to="/recommendations"
+                className="inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-900"
+              >
+                <MessageSquare className="h-4 w-4 mr-1" />
+                Recommendations
+              </Link>
             </div>
           </div>
           <div className="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-4">

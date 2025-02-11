@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BarChart2, Users, TrendingUp, Play, ChevronRight, Star, Shield, Zap, Twitter, Github, Linkedin } from 'lucide-react';
+import { ArrowRight, BarChart2, Users, TrendingUp, Play, ChevronRight, Star, Shield, Zap, Twitter, Github, Linkedin, Sparkles } from 'lucide-react';
 
 const LandingPage = () => {
   return (
@@ -96,18 +96,21 @@ const LandingPage = () => {
                 {[
                   {
                     icon: BarChart2,
-                    title: 'AI-Powered Analytics',
+                    title: 'Dashboard Analysis',
                     description: 'Real-time sentiment analysis and behavioral pattern recognition powered by advanced machine learning algorithms.',
+                    link: '/predict'
                   },
                   {
-                    icon: Users,
-                    title: 'Smart Retention',
-                    description: 'Proactive customer engagement strategies with personalized intervention recommendations.',
+                    icon: Sparkles,
+                    title: 'Smart Recommendations',
+                    description: 'Intelligent product recommendations based on customer preferences and behavior patterns.',
+                    link: '/recommendations'
                   },
                   {
                     icon: TrendingUp,
-                    title: 'Predictive Insights',
+                    title: 'ChatBot ',
                     description: 'Future-proof your business with our advanced predictive modeling and trend analysis.',
+                    link: '/chatbot'
                   }
                 ].map((feature, index) => (
                   <div key={feature.title} className="group relative">
@@ -124,10 +127,10 @@ const LandingPage = () => {
                           {feature.description}
                         </p>
                         <Link
-                          to="/predict"
+                          to={feature.link}
                           className="mt-6 inline-flex items-center text-indigo-600 hover:text-indigo-700 font-medium"
                         >
-                          Learn more
+                          Try it now
                           <ChevronRight className="ml-1 h-4 w-4 animate-bounce-x" />
                         </Link>
                       </div>

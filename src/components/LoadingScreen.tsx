@@ -3,6 +3,8 @@ import { Loader2 } from 'lucide-react';
 
 interface LoadingScreenProps {
   message: string;
+  children?: React.ReactNode; 
+
 }
 
 const LoadingScreen: React.FC<LoadingScreenProps> = ({ message }) => {

@@ -8,9 +8,12 @@ from datetime import datetime
 from nltk.tokenize import word_tokenize
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
+from tensorflow.keras.preprocessing.text import Tokenizer
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 import nltk
 import numpy as np
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+
 
 # Download required NLTK data
 nltk.download('stopwords')
@@ -132,7 +135,6 @@ hindi_slang_dict = {
     'set hai': 'all good',
     'bawli': 'crazy girl'
 }
-
 def replace_hindi_slang(text):
     if isinstance(text, str):
         for slang, english_word in hindi_slang_dict.items():
@@ -143,7 +145,7 @@ def replace_hindi_slang(text):
 # Step 4: Remove emojis
 def remove_emoji(text):
     if isinstance(text, str):
-        emoji_pattern = re.compile("[" 
+        emoji_pattern = re.compile("["
                                    u"\U0001F600-\U0001F64F"  # emoticons
                                    u"\U0001F300-\U0001F5FF"  # symbols & pictographs
                                    u"\U0001F680-\U0001F6FF"  # transport & map symbols
@@ -154,55 +156,56 @@ def remove_emoji(text):
         return emoji_pattern.sub(r'', text)
     return ""
 
-# Step 5: Preprocess text
 def preprocess_text(text):
     if not isinstance(text, str):
-        return str(text)  # Convert non-string values to string
+        return str(text)
     tokens = word_tokenize(text.lower())
     filtered_tokens = [lemmatizer.lemmatize(token) for token in tokens if token.isalnum() and token not in stop_words]
     return " ".join(filtered_tokens)
 
-# Step 6: Sentiment analysis
-def analyze_sentiment(review, rating):
-    if isinstance(review, str):
-        scores = analyzer.polarity_scores(review)
+def analyze_sentiment(text):
+    if isinstance(text, str):
+        scores = analyzer.polarity_scores(text)
         compound_score = scores['compound']
-        if rating >= 4:
-            sentiment = 'Positive' if compound_score >= 0.05 else 'Neutral'
-        elif rating <= 2:
-            sentiment = 'Negative' if compound_score <= -0.05 else 'Neutral'
+        
+        if compound_score >= 0.05:
+            return 'Positive', compound_score
+        elif compound_score <= -0.05:
+            return 'Negative', compound_score
         else:
-            if compound_score >= 0.05:
-                sentiment = 'Positive'
-            elif compound_score <= -0.05:
-                sentiment = 'Negative'
-            else:
-                sentiment = 'Neutral'
-        return compound_score, sentiment
-    return 0.0, 'Neutral'
+            return 'Neutral', compound_score
+    return 'Neutral', 0.0
 
-# Step 7: Calculate review weight
-def compute_review_weight(row):
-    length_weight = min(len(row['Processed_Review']), 500) / 500
-    days_old = (datetime.now() - datetime.strptime(row['Date'], '%Y-%m-%d %H:%M:%S')).days
-    recency_weight = max(0, 1 - days_old / 365)
-    rating_weight = row['Rating'] / 5
-    return length_weight * 0.4 + recency_weight * 0.4 + rating_weight * 0.2
 
-# Step 8: Assign churn label
-def assign_churn_label(row):
-    if row['Sentiment'] == 'Negative':
-        return 1 if row['Review_Weight'] >= 0.5 else 0.5
-    elif row['Sentiment'] == 'Neutral':
-        return 0.5 if row['Sentiment_Score'] < 0 else 0
-    return 0
+def compute_review_weight(text_length, sentiment_score):
+    # Normalize text length (assuming max length of 1000 characters)
+    length_weight = min(text_length / 1000, 1.0)
+    # Combine with sentiment score
+    return (length_weight + abs(sentiment_score)) / 2
+
+
+def assign_churn_label(sentiment, review_weight, sentiment_score):
+    if sentiment == 'Negative':
+        if review_weight >= 0.6:
+            return 1  # Very High churn
+        elif review_weight >= 0.4:
+            return 0.8  # High churn
+        else:
+            return 0.6  # Medium churn
+    elif sentiment == 'Neutral':
+        if sentiment_score < 0:
+            return 0.3  # Low churn
+        else:
+            return 0  # No churn
+    else:  # Positive sentiment
+        return 0  # No churn
 
 # Preprocessing Pipeline
 def preprocess_pipeline(data):
-    # Step 1: Remove duplicates
-    data = remove_duplicates(data, 'Review')
-    # Step 2: Remove null values
+    # Step 1: Remove null values
     data = remove_nulls(data)
+    # Step 2: Remove duplicates
+    data = remove_duplicates(data, 'Review')
     # Step 3: Replace Hindi slang
     data['Processed_Review'] = data['Review'].apply(replace_hindi_slang)
     # Step 4: Remove emojis
@@ -217,7 +220,7 @@ def preprocess_pipeline(data):
     data['Review_Weight'] = data.apply(compute_review_weight, axis=1)
     # Step 8: Assign churn label
     data['Churn'] = data.apply(assign_churn_label, axis=1)
-    data['Churn_Binary'] = data['Churn'].apply(lambda x: 1 if x >= 0.5 else 0)
+    # data['Churn_Binary'] = data['Churn'].apply(lambda x: 1 if x >= 0.5 else 0)
     return data
 
 
@@ -228,38 +231,40 @@ def process_reviews():
         if not file:
             return jsonify({'error': 'No file provided.'}), 400
 
-        # Save and read CSV file
-        file.save('uploaded_reviews.csv')
-        df = pd.read_csv('uploaded_reviews.csv')
-
-        # Validate columns
-        required_columns = {'Review', 'Rating', 'Date'}
+        # Read and process CSV
+        df = pd.read_csv(file)
+        required_columns = {'Review', 'Rating'}
         if not required_columns.issubset(set(df.columns)):
-            return jsonify({'error': 'CSV must contain columns: Review, Rating, Date'}), 400
+            return jsonify({'error': 'CSV must contain columns: Review, Rating'}), 400
 
-        # Process the data
-        processed_data = preprocess_pipeline(df)
+        # Preprocess reviews
+        df['Processed_Review'] = df['Review'].apply(preprocess_text)
+        
+        # Calculate sentiment and scores
+        df['Sentiment'], df['Sentiment_Score'] = zip(*df['Processed_Review'].apply(analyze_sentiment))
+        
+        # Calculate review weights
+        df['Review_Weight'] = df.apply(lambda row: compute_review_weight(
+            len(row['Processed_Review']), 
+            row['Sentiment_Score']
+        ), axis=1)
+        
+        # Assign churn labels
+        df['Churn'] = df.apply(lambda row: assign_churn_label(
+            row['Sentiment'],
+            row['Review_Weight'],
+            row['Sentiment_Score']
+        ), axis=1)
 
-        # Save processed data (optional)
-        processed_data.to_csv('processed_reviews.csv', index=False)
-
-        # Return processed data as JSON
-        return jsonify({'status': 'success', 'data': processed_data.head().to_dict(orient='records')})
+        # Save processed data
+        df.to_csv('processed_reviews.csv', index=False)
+        
+        return jsonify({'status': 'success', 'data': df.head().to_dict(orient='records')})
     except Exception as e:
         return jsonify({'error': f'Failed to process file: {str(e)}'}), 500
 
-
-# # Main function to process new data
-# def process_new_data(file_path):
-#     new_data = pd.read_csv(file_path)
-#     processed_data = preprocess_pipeline(new_data)
-#     processed_data.to_csv('processed_reviews_with_wss.csv', index=False)
-#     return processed_data
-
-
-
 # Path to your .h5 model file
-model_path = "model_birnn_lstm.h5"
+model_path = "my_model_lstm_dense.h5"
 
 # Load the model from the .h5 file
 model = load_model(model_path)
@@ -267,27 +272,43 @@ model = load_model(model_path)
 @app.route('/apply_model', methods=['POST'])
 def apply_model():
     try:
-        # Load processed CSV
+        # Load processed data
         processed_data = pd.read_csv('processed_reviews.csv')
         
-        # Convert text features to numerical using TF-IDF or word embeddings
-        from sklearn.feature_extraction.text import TfidfVectorizer
+        # Model parameters (matching Colab)
+        vocab_size = 10000
+        max_length = 50
+        num_classes = 5  # Matching your Colab model
         
-        # Process text features
-        vectorizer = TfidfVectorizer(max_features=1000)
-        text_features = vectorizer.fit_transform(processed_data['Processed_Review'].astype(str))
+        # Initialize tokenizer
+        tokenizer = Tokenizer(num_words=vocab_size)
+        tokenizer.fit_on_texts(processed_data['Processed_Review'].astype(str))
         
-        # Convert to dense array and combine with other numerical features
-        X = np.hstack([
-            text_features.toarray(),
-            processed_data[['Rating', 'Sentiment_Score', 'Review_Weight']].astype(float).values
-        ])
+        # Convert text to sequences
+        sequences = tokenizer.texts_to_sequences(processed_data['Processed_Review'].astype(str))
+        padded_sequences = pad_sequences(sequences, maxlen=max_length)
         
-        # Apply the model
-        predictions = model.predict(X)
-        processed_data['Model_Prediction'] = predictions
+        # Load and apply model
+        model = load_model('my_model_lstm_dense.h5')
+        predictions = model.predict(padded_sequences)
         
-        # Save the updated file
+        # Convert predictions to class labels
+        predicted_classes = np.argmax(predictions, axis=1)
+        
+        # Map predictions to meaningful labels
+        class_labels = {
+            0: 'No Churn Risk',
+            1: 'Low Churn Risk',
+            2: 'Medium Churn Risk',
+            3: 'High Churn Risk',
+            4: 'Very High Churn Risk'
+        }
+        
+        # Add predictions to dataframe
+        processed_data['Model_Prediction'] = predicted_classes
+        processed_data['Prediction_Label'] = processed_data['Model_Prediction'].map(class_labels)
+        
+        # Save results
         processed_data.to_csv('model_results.csv', index=False)
         
         return jsonify({
@@ -297,8 +318,6 @@ def apply_model():
         })
     except Exception as e:
         return jsonify({'error': f'Failed to apply model: {str(e)}'}), 500
-
-
 
 
 @app.route('/dashboard', methods=['GET'])
@@ -346,5 +365,5 @@ def show_dashboard():
 
 
 
-if __name__ == "__main__":  
+if __name__ == "__main__":
     app.run(debug=True)
