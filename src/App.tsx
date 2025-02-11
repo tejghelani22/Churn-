@@ -1,4 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import ChatbotLanding from './components/ChatbotLanding';
+import ChatInterface from './components/ChatInterface';
 import Navbar from './components/Navbar';
 import LandingPage from './pages/LandingPage';
 import PredictionForm from './pages/PredictionForm';
@@ -11,7 +13,9 @@ function App() {
     <Router>
       <div className="min-h-screen bg-gray-50">
         <Navbar />
-        <Routes>
+      <Routes>
+        <Route path="/chatbot" element={<ChatbotLanding />} />
+        <Route path="/chat" element={<ChatInterface />} />
           <Route path="/" element={<LandingPage />} />
           <Route path="/predict" element={<PredictionForm />} />
           <Route path="/dashboard" element={<Dashboard />} />

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BarChart2, Home, Target, LogIn, UserPlus } from 'lucide-react';
+import { BarChart2, Home, Target, LogIn, UserPlus, MessageSquare } from 'lucide-react';
 
 const Navbar = () => {
   return (
@@ -25,6 +25,13 @@ const Navbar = () => {
               >
                 <Target className="h-4 w-4 mr-1" />
                 Predict
+              </Link>
+              <Link
+                to="/chatbot"
+                className="inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-900"
+              >
+                <MessageSquare className="h-4 w-4 mr-1" />
+                AI Chat
               </Link>
             </div>
           </div>
