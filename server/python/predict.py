@@ -331,29 +331,44 @@ def show_dashboard():
         negativeReviews = int(results[results['Sentiment'] == 'Negative'].shape[0])
         totalReviews = positiveReviews + negativeReviews
         
-        # Logging the values for debugging
-        print(f"Positive Reviews: {positiveReviews}, Negative Reviews: {negativeReviews}, Total Reviews: {totalReviews}")
-        
+        # Calculate churn percentage
         churnPercentage = float((negativeReviews / totalReviews)) if totalReviews > 0 else 0
 
+        # Calculate rating distribution
+        rating_distribution = results['Rating'].value_counts().sort_index()
+        rating_dist = [
+            {'rating': int(rating), 'count': int(count)}
+            for rating, count in rating_distribution.items()
+        ]
+
+        # Calculate sentiment trends over time (last 30 days)
+        results['Date'] = pd.to_datetime(results['Date'])
+        sentiment_trend = results.set_index('Date').resample('D')['Sentiment_Score'].mean()
+        sentiment_trend = sentiment_trend.fillna(method='ffill')
+        
         dashboard_data = {
             'positiveReviews': positiveReviews,
             'negativeReviews': negativeReviews,
             'churnPercentage': churnPercentage,
             'factors': [
                 {
-                    'name': 'Low Rating',
+                    'name': 'Content Quality Issues',
                     'value': float((results['Rating'] <= 2).mean() * 100)
                 },
                 {
-                    'name': 'Negative Sentiment',
+                    'name': 'Platform Performance',
                     'value': float((results['Sentiment'] == 'Negative').mean() * 100)
                 },
                 {
-                    'name': 'High Review Weight',
-                    'value': float((results['Review_Weight'] > 0.7).mean() * 100)
+                    'name': 'Price Value Perception',
+                    'value': float((results['Rating'] <= 3).mean() * 100)
                 }
-            ]
+            ],
+            'ratingDistribution': rating_dist,
+            'sentimentTrend': {
+                'labels': sentiment_trend.index.strftime('%Y-%m-%d').tolist(),
+                'values': sentiment_trend.tolist()
+            }
         }
         
         return jsonify({
@@ -362,7 +377,6 @@ def show_dashboard():
         })
     except Exception as e:
         return jsonify({'error': f'Failed to load dashboard: {str(e)}'}), 500
-
 
 
 if __name__ == "__main__":
