@@ -32,7 +32,7 @@ const ChatbotLanding = () => {
           </p>
 
           <button
-            onClick={() => navigate('/chat')}
+            onClick={() => navigate('/profile')}
             className="mt-8 inline-flex items-center px-6 py-3 border border-transparent text-lg font-medium rounded-full text-white bg-gradient-to-r from-purple-600 to-indigo-500 hover:from-purple-500 hover:to-indigo-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transform transition-all duration-200 hover:scale-105"
           >
             <MessageSquare className="mr-2 h-5 w-5" />

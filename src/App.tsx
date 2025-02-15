@@ -38,8 +38,10 @@ import AnalysisDashboard from './pages/AnalysisDashboard';
 import LoginPage from './pages/Login';
 import SignUpPage from './pages/SignUp';
 import ChatbotLanding from './components/ChatbotLanding';
+import UserProfileForm from './components/UserProfileForm';
 import ChatInterface from './components/ChatInterface';
 import RecommendationSystem from './pages/RecommendationSystem';
+
 
 function App() {
   return (
@@ -54,8 +56,10 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignUpPage />} />
           <Route path="/chatbot" element={<ChatbotLanding />} />
+          <Route path="/profile" element={<UserProfileForm />} />
           <Route path="/chat" element={<ChatInterface />} />
           <Route path="/recommendations" element={<RecommendationSystem />} />
+
         </Routes>
       </div>
     </Router>
@@ -63,4 +67,3 @@ function App() {
 }
 
 export default App;
-
