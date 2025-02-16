@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Film, Star, User, Tag, Play, Globe, Clock, X } from 'lucide-react';
+import { getRecommendationsWithSimilarity } from '../utils/similarity';
 
 interface Movie {
   id: number;
@@ -9,6 +10,7 @@ interface Movie {
   vote_average: number;
   release_date: string;
   genre_ids: number[];
+  similarityScore?: number;
 }
 
 interface MovieDetails {
@@ -130,24 +132,6 @@ function App() {
     }
   };
 
-  const getRecommendations = async (movieId: number) => {
-    try {
-      const response = await fetch(
-        `${TMDB_BASE_URL}/movie/${movieId}/recommendations?api_key=${TMDB_API_KEY}&language=en-US&page=1`
-      );
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch recommendations');
-      }
-      
-      const data = await response.json();
-      return data.results;
-    } catch (err) {
-      console.error('Error fetching recommendations:', err);
-      throw err;
-    }
-  };
-
   const getSuggestions = async (query: string) => {
     if (!query.trim()) {
       setSearchSuggestions([]);
@@ -175,28 +159,29 @@ function App() {
     setSearchQuery(query);
     setShowSuggestions(true);
 
-    // Clear existing timeout
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
     }
 
-    // Set new timeout for suggestions
     searchTimeoutRef.current = setTimeout(() => {
       getSuggestions(query);
     }, 300);
   };
 
   const handleMovieSelect = async (movie: Movie) => {
+    setSearchQuery(movie.title);
     setLoading(true);
     setError(null);
     setShowSuggestions(false);
-    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
     try {
+
       const details = await getMovieDetails(movie.id);
       setSelectedMovie(details);
       
-      const recommendations = await getRecommendations(movie.id);
-      setRecommendations(recommendations);
+      const recommendedMovies = await getRecommendationsWithSimilarity(details, TMDB_API_KEY);
+      setRecommendations(recommendedMovies);
     } catch (err) {
       setError('Failed to load movie details and recommendations.');
       console.error('Error:', err);
@@ -240,7 +225,6 @@ function App() {
               </button>
             )}
             
-            {/* Search Suggestions */}
             {showSuggestions && searchSuggestions.length > 0 && (
               <div className="absolute w-full mt-2 bg-white rounded-lg shadow-lg z-50 border border-gray-200">
                 {searchSuggestions.map((movie) => (
@@ -352,7 +336,6 @@ function App() {
                       </div>
                       <p className="text-gray-600 mb-4">{selectedMovie.overview}</p>
                       
-                      {/* Streaming Availability */}
                       {selectedMovie.watch_providers?.results?.US && (
                         <div className="mb-6">
                           <h3 className="font-semibold mb-3">Where to Watch</h3>
@@ -464,6 +447,14 @@ function App() {
                               <span>{getRating(movie.vote_average)}</span>
                               <span className="mx-2">•</span>
                               <span>{getYear(movie.release_date)}</span>
+                              {movie.similarityScore !== undefined && (
+                                <>
+                                  <span className="mx-2">•</span>
+                                  <span className="text-blue-600">
+                                    {(movie.similarityScore * 100).toFixed(0)}% match
+                                  </span>
+                                </>
+                              )}
                             </div>
                           </div>
                         </div>

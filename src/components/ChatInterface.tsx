@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, ArrowLeft, Paperclip, Smile } from 'lucide-react';
+import { Send, ArrowLeft, Paperclip, Smile, Gamepad } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
+import QuizGame from './QuizGame';
 
 interface Message {
   content: string;
@@ -58,12 +59,21 @@ const ChatInterface = () => {
       isUser: false,
     },
   ]);
+  const [showQuiz, setShowQuiz] = useState(false);
+  const [userProfile, setUserProfile] = useState<any>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
+   
+  useEffect(() => {
+    const profile = localStorage.getItem('userProfile');
+    if (profile) {
+      setUserProfile(JSON.parse(profile));
+    }
+  }, []);
+  
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -150,11 +160,21 @@ const ChatInterface = () => {
   return (
     <div className="flex flex-col h-screen bg-gray-50">
       <div className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center">
-          <Link to="/" className="inline-flex items-center text-gray-600 hover:text-gray-900">
-            <ArrowLeft className="h-5 w-5 mr-2" /> Back
-          </Link>
-          <h1 className="text-xl font-semibold text-gray-900 ml-4">Movie & TV Show Recommendations</h1>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+          <div className="flex items-center">
+            <Link to="/" className="inline-flex items-center text-gray-600 hover:text-gray-900">
+              <ArrowLeft className="h-5 w-5 mr-2" /> Back
+            </Link>
+            <h1 className="text-xl font-semibold text-gray-900 ml-4">Movie & TV Show Recommendations</h1>
+          </div>
+          
+          <button
+            onClick={() => setShowQuiz(true)}
+            className="inline-flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+          >
+            <Gamepad className="h-5 w-5 mr-2" />
+            Play Quiz
+          </button>
         </div>
       </div>
 
@@ -167,7 +187,7 @@ const ChatInterface = () => {
               </div>
             </div>
           ))}
-           {isTyping && (
+          {isTyping && (
             <div className="flex justify-start">
               <div className="bg-white shadow-sm px-4 py-3 rounded-lg">
                 <div className="flex space-x-2">
@@ -219,6 +239,10 @@ const ChatInterface = () => {
           </form>
         </div>
       </div>
+
+      {showQuiz && userProfile && (
+        <QuizGame onClose={() => setShowQuiz(false)} userProfile={userProfile} />
+      )}
     </div>
   );
 };
