@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { BarChart2, Home, Target, LogIn, UserPlus, MessageSquare } from 'lucide-react';
+import { BarChart2, Home, LogIn, UserPlus, GitMerge, UploadCloud } from 'lucide-react';
+
 
 const Navbar = () => {
   return (
@@ -20,25 +21,18 @@ const Navbar = () => {
                 Home
               </Link>
               <Link
-                to="/predict"
-                className="inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-900"
+                to="/upload"
+                className="inline-flex items-center px-3 py-1.5 mt-2.5 mb-2.5 text-sm font-semibold rounded-lg text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
               >
-                <Target className="h-4 w-4 mr-1" />
-                Predict
+                <UploadCloud className="h-4 w-4 mr-1.5" />
+                Upload Data
               </Link>
               <Link
-                to="/chatbot"
-                className="inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-900"
+                to="/onboarding-funnel"
+                className="inline-flex items-center px-1 pt-1 text-sm font-medium text-indigo-600 hover:text-indigo-800 border-b-2 border-transparent hover:border-indigo-600 transition-colors"
               >
-                <MessageSquare className="h-4 w-4 mr-1" />
-                AI Chat
-              </Link>
-              <Link
-                to="/recommendations"
-                className="inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-900"
-              >
-                <MessageSquare className="h-4 w-4 mr-1" />
-                Recommendations
+                <GitMerge className="h-4 w-4 mr-1" />
+                Funnel Analyzer
               </Link>
             </div>
           </div>

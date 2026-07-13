@@ -20,7 +20,10 @@ import {
   DollarSign,
   BarChart3,
   Smartphone,
-  Heart
+  Heart,
+  Star,
+  ThumbsUp,
+  ThumbsDown
 } from 'lucide-react';
 
 interface Strategy {
@@ -32,11 +35,7 @@ interface Strategy {
   icon: React.ElementType;
   category: 'Content' | 'Technical' | 'Engagement' | 'Marketing' | 'Pricing';
   steps: string[];
-  metrics: {
-    name: string;
-    target: string;
-    current: string;
-  }[];
+
 }
 
 interface RetentionStrategiesProps {
@@ -59,15 +58,16 @@ const RetentionStrategies: React.FC<RetentionStrategiesProps> = ({
   const metrics = useMemo(() => {
     const totalReviews = positiveReviews + negativeReviews;
     const satisfactionRate = totalReviews > 0 ? positiveReviews / totalReviews : 0;
-    const negativeRate = totalReviews > 0 ? negativeReviews / totalReviews : 0;
+    const negativeSentiment = factors.find(f => f.name === 'Negative Sentiment')?.value || 0;
+    const lowRatings = factors.find(f => f.name === 'Low Ratings (1-2)')?.value || 0;
+    const highChurnRisk = factors.find(f => f.name === 'High Churn Risk')?.value || 0;
     
     return {
       satisfactionRate,
-      negativeRate,
-      totalReviews,
-      contentQualityIssues: factors.find(f => f.name === 'Content Quality Issues')?.value || 0,
-      platformPerformance: factors.find(f => f.name === 'Platform Performance')?.value || 0,
-      priceValuePerception: factors.find(f => f.name === 'Price Value Perception')?.value || 0
+      negativeSentiment,
+      lowRatings,
+      highChurnRisk,
+      totalReviews
     };
   }, [factors, positiveReviews, negativeReviews]);
 
@@ -87,147 +87,108 @@ const RetentionStrategies: React.FC<RetentionStrategiesProps> = ({
   const generateStrategies = (): Strategy[] => {
     const strategies: Strategy[] = [];
 
-    // Content Quality Strategy
-    if (metrics.contentQualityIssues > 20) {
+    // Sentiment Improvement Strategy
+    if (metrics.negativeSentiment > 20) {
       strategies.push({
-        title: 'Content Enhancement Program',
-        description: `${metrics.contentQualityIssues > 50 ? 'Urgent' : 'Systematic'} improvement of content quality focusing on user preferences and engagement patterns.`,
-        priority: calculatePriority(metrics.contentQualityIssues, churnPercentage * 100, { high: 60, medium: 40 }),
-        impact: 'Enhanced viewer satisfaction and content engagement',
-        timeline: metrics.contentQualityIssues > 50 ? '1-2 weeks' : '1-2 months',
-        icon: Tv,
-        category: 'Content',
-        steps: [
-          'Analyze content performance metrics',
-          'Identify high-performing genres and themes',
-          'Develop personalized content recommendations',
-          'Implement quality monitoring system',
-          'Launch content diversity initiative'
-        ],
-        metrics: [
-          { name: 'Content Rating', target: '4.5/5', current: `${(5 - (metrics.contentQualityIssues/20)).toFixed(1)}/5` },
-          { name: 'User Engagement', target: '85%', current: `${(100 - metrics.contentQualityIssues).toFixed(0)}%` }
-        ]
-      });
-    }
-
-    // Platform Performance Strategy
-    if (metrics.platformPerformance > 15) {
-      strategies.push({
-        title: 'Technical Excellence Initiative',
-        description: `${metrics.platformPerformance > 40 ? 'Critical' : 'Proactive'} platform optimization to enhance streaming quality and user experience.`,
-        priority: calculatePriority(metrics.platformPerformance, metrics.negativeRate * 100, { high: 50, medium: 30 }),
-        impact: 'Improved platform stability and user satisfaction',
-        timeline: metrics.platformPerformance > 40 ? '48 hours' : '2 weeks',
-        icon: Zap,
-        category: 'Technical',
-        steps: [
-          'Conduct performance audit',
-          'Optimize streaming infrastructure',
-          'Enhance mobile app performance',
-          'Implement real-time monitoring',
-          'Deploy performance improvements'
-        ],
-        metrics: [
-          { name: 'Platform Uptime', target: '99.9%', current: `${(99.9 - (metrics.platformPerformance/10)).toFixed(1)}%` },
-          { name: 'Loading Speed', target: '<2s', current: `${(2 + (metrics.platformPerformance/20)).toFixed(1)}s` }
-        ]
-      });
-    }
-
-    // Price Value Strategy
-    if (metrics.priceValuePerception > 25) {
-      strategies.push({
-        title: 'Value Optimization Program',
-        description: `${metrics.priceValuePerception > 50 ? 'Immediate' : 'Strategic'} enhancement of subscription value proposition.`,
-        priority: calculatePriority(metrics.priceValuePerception, churnPercentage * 100, { high: 55, medium: 35 }),
-        impact: 'Improved perceived value and customer retention',
-        timeline: metrics.priceValuePerception > 50 ? '1 week' : '1 month',
-        icon: DollarSign,
-        category: 'Pricing',
-        steps: [
-          'Analyze competitive pricing',
-          'Review subscription tiers',
-          'Introduce value-add features',
-          'Launch loyalty rewards program',
-          'Implement flexible payment options'
-        ],
-        metrics: [
-          { name: 'Value Perception', target: '85%', current: `${(100 - metrics.priceValuePerception).toFixed(0)}%` },
-          { name: 'Price Satisfaction', target: '80%', current: `${(100 - metrics.priceValuePerception).toFixed(0)}%` }
-        ]
-      });
-    }
-
-    // Engagement Strategy
-    if (metrics.satisfactionRate < 0.7) {
-      strategies.push({
-        title: 'Customer Engagement Boost',
-        description: `${metrics.satisfactionRate < 0.4 ? 'Urgent' : 'Systematic'} enhancement of user engagement through personalization and interactive features.`,
-        priority: calculatePriority((1 - metrics.satisfactionRate) * 100, churnPercentage * 100, { high: 70, medium: 50 }),
-        impact: 'Increased user engagement and platform stickiness',
-        timeline: metrics.satisfactionRate < 0.4 ? '1 week' : '3 weeks',
-        icon: Heart,
+        title: 'Sentiment Enhancement Program',
+        description: `${metrics.negativeSentiment > 50 ? 'Critical' : 'Proactive'} initiative to improve customer sentiment and satisfaction.`,
+        priority: calculatePriority(metrics.negativeSentiment, churnPercentage, { high: 60, medium: 40 }),
+        impact: 'Improved customer satisfaction and reduced negative feedback',
+        timeline: metrics.negativeSentiment > 50 ? '1 week' : '1 month',
+        icon: ThumbsUp,
         category: 'Engagement',
         steps: [
-          'Implement personalized recommendations',
-          'Launch social viewing features',
-          'Create engagement campaigns',
-          'Develop community features',
-          'Introduce interactive content'
+          'Analyze negative feedback patterns',
+          'Implement immediate response system',
+          'Enhance customer support',
+          'Launch satisfaction surveys',
+          'Create feedback action plan'
         ],
-        metrics: [
-          { name: 'User Engagement', target: '+50%', current: `${((metrics.satisfactionRate) * 100).toFixed(0)}%` },
-          { name: 'Active Users', target: '+40%', current: `${((metrics.satisfactionRate) * 80).toFixed(0)}%` }
-        ]
+
       });
     }
 
-    // Mobile Experience Strategy
-    if (metrics.platformPerformance > 30) {
+    // Rating Improvement Strategy
+    if (metrics.lowRatings > 25) {
       strategies.push({
-        title: 'Mobile Experience Enhancement',
-        description: 'Optimize mobile app performance and user experience for on-the-go viewing.',
-        priority: calculatePriority(metrics.platformPerformance, metrics.negativeRate * 100, { high: 65, medium: 45 }),
-        impact: 'Improved mobile user satisfaction and engagement',
-        timeline: '2-3 weeks',
-        icon: Smartphone,
-        category: 'Technical',
-        steps: [
-          'Optimize app performance',
-          'Enhance offline viewing',
-          'Improve mobile UI/UX',
-          'Add mobile-specific features',
-          'Implement battery optimization'
-        ],
-        metrics: [
-          { name: 'Mobile Rating', target: '4.5/5', current: `${(5 - (metrics.platformPerformance/20)).toFixed(1)}/5` },
-          { name: 'App Performance', target: '95%', current: `${(100 - metrics.platformPerformance).toFixed(0)}%` }
-        ]
-      });
-    }
-
-    // Analytics-Driven Strategy
-    if (churnPercentage > 0.15) {
-      strategies.push({
-        title: 'Predictive Retention Program',
-        description: 'Implement data-driven approach to identify and retain at-risk subscribers.',
-        priority: calculatePriority(churnPercentage * 100, metrics.negativeRate * 100, { high: 60, medium: 40 }),
-        impact: 'Reduced churn through predictive analytics',
-        timeline: churnPercentage > 0.5 ? '1 week' : '3 weeks',
-        icon: BarChart3,
+        title: 'Rating Optimization Initiative',
+        description: `${metrics.lowRatings > 50 ? 'Urgent' : 'Systematic'} program to improve service quality and user ratings.`,
+        priority: calculatePriority(metrics.lowRatings, metrics.negativeSentiment, { high: 55, medium: 35 }),
+        impact: 'Higher app store ratings and improved user satisfaction',
+        timeline: metrics.lowRatings > 50 ? '2 weeks' : '2 months',
+        icon: Star,
         category: 'Marketing',
         steps: [
-          'Deploy prediction models',
-          'Set up early warning system',
-          'Create intervention workflows',
-          'Implement automated campaigns',
-          'Monitor retention metrics'
+          'Analyze low rating causes',
+          'Implement quality improvements',
+          'Launch user feedback program',
+          'Enhance user experience',
+          'Monitor rating trends'
         ],
-        metrics: [
-          { name: 'Prediction Accuracy', target: '90%', current: '75%' },
-          { name: 'Intervention Success', target: '70%', current: '45%' }
-        ]
+
+      });
+    }
+
+    // Churn Prevention Strategy
+    if (metrics.highChurnRisk > 30) {
+      strategies.push({
+        title: 'Churn Prevention Program',
+        description: `${metrics.highChurnRisk > 50 ? 'Emergency' : 'Strategic'} retention program targeting high-risk users.`,
+        priority: calculatePriority(metrics.highChurnRisk, churnPercentage, { high: 65, medium: 45 }),
+        impact: 'Reduced customer churn and improved retention',
+        timeline: metrics.highChurnRisk > 50 ? '48 hours' : '2 weeks',
+        icon: Shield,
+        category: 'Marketing',
+        steps: [
+          'Identify at-risk users',
+          'Launch retention campaigns',
+          'Implement early warning system',
+          'Create personalized offers',
+          'Monitor churn metrics'
+        ],
+
+      });
+    }
+
+    // User Engagement Strategy
+    if ((1 - metrics.satisfactionRate) * 100 > 40) {
+      strategies.push({
+        title: 'User Engagement Boost',
+        description: 'Comprehensive program to increase user engagement and satisfaction.',
+        priority: calculatePriority((1 - metrics.satisfactionRate) * 100, metrics.negativeSentiment, { high: 70, medium: 50 }),
+        impact: 'Increased user engagement and platform stickiness',
+        timeline: metrics.satisfactionRate < 0.4 ? '1 week' : '1 month',
+        icon: Users,
+        category: 'Engagement',
+        steps: [
+          'Launch engagement features',
+          'Implement gamification',
+          'Create user communities',
+          'Develop loyalty program',
+          'Monitor user activity'
+        ],
+
+      });
+    }
+
+    // Customer Experience Strategy
+    if (metrics.negativeSentiment > 30 || metrics.lowRatings > 30) {
+      strategies.push({
+        title: 'Customer Experience Enhancement',
+        description: 'Holistic approach to improve overall customer experience.',
+        priority: calculatePriority(Math.max(metrics.negativeSentiment, metrics.lowRatings), churnPercentage, { high: 60, medium: 40 }),
+        impact: 'Enhanced customer satisfaction and loyalty',
+        timeline: '1 month',
+        icon: Heart,
+        category: 'Technical',
+        steps: [
+          'Conduct UX audit',
+          'Optimize user journey',
+          'Enhance platform stability',
+          'Improve content delivery',
+          'Launch feedback system'
+        ],
+
       });
     }
 
@@ -379,33 +340,7 @@ const RetentionStrategies: React.FC<RetentionStrategiesProps> = ({
                         </div>
                       </div>
 
-                      {/* Key Metrics */}
-                      <div>
-                        <h4 className="text-lg font-semibold text-gray-900 mb-4">Key Metrics</h4>
-                        <div className="space-y-4">
-                          {strategy.metrics.map((metric, metricIndex) => (
-                            <div key={metricIndex}>
-                              <div className="flex justify-between mb-1">
-                                <span className="text-sm font-medium text-gray-700">{metric.name}</span>
-                                <span className="text-sm text-gray-500">
-                                  {metric.current} → {metric.target}
-                                </span>
-                              </div>
-                              <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-                                <div 
-                                  className="h-full bg-indigo-600 rounded-full transition-all duration-500"
-                                  style={{ 
-                                    width: `${Math.min(
-                                      (parseFloat(metric.current) / parseFloat(metric.target.replace(/[^0-9.]/g, ''))) * 100,
-                                      100
-                                    )}%` 
-                                  }}
-                                ></div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+
                     </div>
                   </div>
                 )}

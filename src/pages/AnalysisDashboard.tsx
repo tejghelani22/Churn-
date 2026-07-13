@@ -1,3 +1,5 @@
+
+
 // import { useEffect, useState } from 'react';
 // import axios from 'axios';
 // import { useNavigate } from 'react-router-dom';
@@ -6,13 +8,13 @@
 // import RetentionStrategies from '../components/dashboard/RetentionStrategies';
 // import { DashboardData } from '../components/dashboard/dash';
 // import { Loader2, RefreshCw } from 'lucide-react';
-
+ 
 // function AnalysisDashboard() {
 //   const navigate = useNavigate();
 //   const [loading, setLoading] = useState(true);
 //   const [error, setError] = useState<string | null>(null);
 //   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
-
+ 
 //   const fetchDashboard = async () => {
 //     try {
 //       setLoading(true);
@@ -30,11 +32,11 @@
 //       setLoading(false);
 //     }
 //   };
-
+ 
 //   useEffect(() => {
 //     fetchDashboard();
 //   }, []);
-
+ 
 //   if (loading) {
 //     return (
 //       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center">
@@ -45,7 +47,7 @@
 //       </div>
 //     );
 //   }
-
+ 
 //   if (error || !dashboardData) {
 //     return (
 //       <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-50 flex items-center justify-center p-4">
@@ -62,7 +64,7 @@
 //       </div>
 //     );
 //   }
-
+ 
 //   return (
 //     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
 //       <div className="max-w-7xl mx-auto p-8">
@@ -86,7 +88,7 @@
 //             Refresh Data
 //           </button>
 //         </div>
-
+ 
 //         {/* Key Metrics */}
 //         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
 //           {[
@@ -117,7 +119,7 @@
 //             </div>
 //           ))}
 //         </div>
-
+ 
 //         {/* Charts */}
 //         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
 //           <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg">
@@ -127,13 +129,13 @@
 //               negativeReviews={dashboardData.negativeReviews}
 //             />
 //           </div>
-          
+         
 //           <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg">
 //             <h3 className="text-xl font-semibold text-gray-900 mb-6">Key Churn Factors</h3>
 //             <FactorsBarChart factors={dashboardData.factors} />
 //           </div>
 //         </div>
-
+ 
 //         {/* Retention Strategies */}
 //         <RetentionStrategies
 //           churnPercentage={dashboardData.churnPercentage}
@@ -145,7 +147,7 @@
 //     </div>
 //   );
 // }
-
+ 
 // export default AnalysisDashboard;
 import { useEffect, useState } from 'react';
 import axios from 'axios';
@@ -157,13 +159,13 @@ import RatingDistributionChart from '../components/charts/RatingDistributionChar
 import TimeSeriesChart from '../components/charts/TimeSeriesChart';
 import { DashboardData } from '../components/dashboard/dash';
 import { Loader2, RefreshCw } from 'lucide-react';
-
+ 
 function AnalysisDashboard() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
-
+ 
   const fetchDashboard = async () => {
     try {
       setLoading(true);
@@ -181,11 +183,11 @@ function AnalysisDashboard() {
       setLoading(false);
     }
   };
-
+ 
   useEffect(() => {
     fetchDashboard();
   }, []);
-
+ 
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center">
@@ -196,7 +198,7 @@ function AnalysisDashboard() {
       </div>
     );
   }
-
+ 
   if (error || !dashboardData) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-50 flex items-center justify-center p-4">
@@ -213,7 +215,7 @@ function AnalysisDashboard() {
       </div>
     );
   }
-
+ 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
       <div className="max-w-7xl mx-auto p-8">
@@ -237,13 +239,13 @@ function AnalysisDashboard() {
             Refresh Data
           </button>
         </div>
-
+ 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           {[
             {
               label: 'Churn Risk',
-              value: `${(dashboardData.churnPercentage * 100).toFixed(1)}%`,
+              value: `${dashboardData.churnPercentage}%`,
               color: 'from-red-500 to-orange-500'
             },
             {
@@ -254,6 +256,11 @@ function AnalysisDashboard() {
             {
               label: 'Negative Reviews',
               value: dashboardData.negativeReviews,
+              color: 'from-blue-500 to-indigo-500'
+            },
+            {
+              label: 'Neutral Reviews',
+              value: dashboardData.neutralReviews,
               color: 'from-blue-500 to-indigo-500'
             }
           ].map((metric) => (
@@ -268,7 +275,7 @@ function AnalysisDashboard() {
             </div>
           ))}
         </div>
-
+ 
         {/* Charts */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
           <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg">
@@ -276,38 +283,41 @@ function AnalysisDashboard() {
             <SentimentPieChart
               positiveReviews={dashboardData.positiveReviews}
               negativeReviews={dashboardData.negativeReviews}
+              neutralReviews={dashboardData.neutralReviews}
             />
           </div>
-          
+         
           <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg">
             <h3 className="text-xl font-semibold text-gray-900 mb-6">Key Churn Factors</h3>
             <FactorsBarChart factors={dashboardData.factors} />
           </div>
-
+ 
           <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg">
             <h3 className="text-xl font-semibold text-gray-900 mb-6">Rating Distribution</h3>
             <RatingDistributionChart distribution={dashboardData.ratingDistribution} />
           </div>
-
+ 
           <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg">
             <h3 className="text-xl font-semibold text-gray-900 mb-6">Sentiment Trend</h3>
-            <TimeSeriesChart 
+            <TimeSeriesChart
               data={dashboardData.sentimentTrend}
               title="Customer Sentiment Over Time"
             />
           </div>
         </div>
-
+ 
         {/* Retention Strategies */}
         <RetentionStrategies
           churnPercentage={dashboardData.churnPercentage}
           positiveReviews={dashboardData.positiveReviews}
           negativeReviews={dashboardData.negativeReviews}
+          neutralReviews={dashboardData.neutralReviews}
           factors={dashboardData.factors}
         />
       </div>
     </div>
   );
 }
-
+ 
 export default AnalysisDashboard;
+ 

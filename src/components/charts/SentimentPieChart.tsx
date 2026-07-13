@@ -4,16 +4,18 @@ import { PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
 interface SentimentPieChartProps {
   positiveReviews: number;
   negativeReviews: number;
+  neutralReviews?: number;
 }
 
-const COLORS = ['#4F46E5', '#EF4444'];
+const COLORS = ['#008000', '#EF4444', '#4F46E5'];
 
-const SentimentPieChart: React.FC<SentimentPieChartProps> = ({ positiveReviews, negativeReviews }) => {
+const SentimentPieChart: React.FC<SentimentPieChartProps> = ({ positiveReviews, negativeReviews, neutralReviews }) => {
   const data = [
     { name: 'Positive', value: positiveReviews },
-    { name: 'Negative', value: negativeReviews }
+    { name: 'Negative', value: negativeReviews },
+    { name: 'Neutral', value: neutralReviews },
   ];
-
+ 
   return (
     <PieChart width={400} height={300}>
       <Pie
@@ -35,5 +37,6 @@ const SentimentPieChart: React.FC<SentimentPieChartProps> = ({ positiveReviews, 
     </PieChart>
   );
 };
-
-export default SentimentPieChart;   
+ 
+export default SentimentPieChart;  
+ 

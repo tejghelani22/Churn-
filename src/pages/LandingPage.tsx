@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BarChart2, Users, TrendingUp, Play, ChevronRight, Star, Shield, Zap, Twitter, Github, Linkedin, Sparkles } from 'lucide-react';
+import { ArrowRight, Play, ChevronRight, Star, Shield, Zap, Twitter, Github, Linkedin, Sparkles, GitMerge, UploadCloud, BarChart2 } from 'lucide-react';
 
 const LandingPage = () => {
   return (
@@ -92,32 +92,33 @@ const LandingPage = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative max-w-4xl mx-auto">
                 {[
                   {
-                    icon: BarChart2,
-                    title: 'Dashboard Analysis',
-                    description: 'Real-time sentiment analysis and behavioral pattern recognition powered by advanced machine learning algorithms.',
-                    link: '/predict'
+                    icon: UploadCloud,
+                    title: 'Upload Custom Data',
+                    description: 'Bring your own onboarding event data in CSV format. Instantly compute drop-off rates and generate personalized insights without any code.',
+                    link: '/upload',
+                    highlight: false
                   },
                   {
-                    icon: Sparkles,
-                    title: 'Smart Recommendations',
-                    description: 'Intelligent product recommendations based on customer preferences and behavior patterns.',
-                    link: '/recommendations'
-                  },
-                  {
-                    icon: TrendingUp,
-                    title: 'ChatBot ',
-                    description: 'Future-proof your business with our advanced predictive modeling and trend analysis.',
-                    link: '/chatbot'
+                    icon: GitMerge,
+                    title: 'Funnel Drop-off Analyzer',
+                    description: 'Identify exactly where customers abandon onboarding and why — with AI-powered, actionable recommendations to improve conversion rates.',
+                    link: '/onboarding-funnel',
+                    highlight: true
                   }
-                ].map((feature, index) => (
-                  <div key={feature.title} className="group relative">
-                    <div className="absolute inset-0 bg-gradient-to-r from-indigo-50 to-blue-50 rounded-3xl transform -rotate-1 transition-transform group-hover:rotate-0 duration-300" />
-                    <div className="relative bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                ].map((feature) => (
+                  <div key={feature.title} className={`group relative ${feature.highlight ? 'md:-translate-y-2' : ''}`}>
+                    <div className={`absolute inset-0 rounded-3xl transform -rotate-1 transition-transform group-hover:rotate-0 duration-300 ${feature.highlight ? 'bg-gradient-to-r from-indigo-100 to-purple-100' : 'bg-gradient-to-r from-indigo-50 to-blue-50'}`} />
+                    {feature.highlight && (
+                      <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+                        <span className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg uppercase tracking-wide">✨ Hackathon Feature</span>
+                      </div>
+                    )}
+                    <div className={`relative backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 ${feature.highlight ? 'bg-gradient-to-br from-indigo-50/90 to-purple-50/90 border-2 border-indigo-200' : 'bg-white/90'}`}>
                       <div className="absolute -top-6 left-8">
-                        <div className="inline-flex items-center justify-center p-3 bg-gradient-to-r from-indigo-600 to-blue-500 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
+                        <div className={`inline-flex items-center justify-center p-3 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300 ${feature.highlight ? 'bg-gradient-to-r from-indigo-600 to-purple-600' : 'bg-gradient-to-r from-indigo-600 to-blue-500'}`}>
                           <feature.icon className="h-6 w-6 text-white" />
                         </div>
                       </div>
@@ -128,7 +129,7 @@ const LandingPage = () => {
                         </p>
                         <Link
                           to={feature.link}
-                          className="mt-6 inline-flex items-center text-indigo-600 hover:text-indigo-700 font-medium"
+                          className={`mt-6 inline-flex items-center font-medium ${feature.highlight ? 'text-indigo-700 hover:text-purple-700' : 'text-indigo-600 hover:text-indigo-700'}`}
                         >
                           Try it now
                           <ChevronRight className="ml-1 h-4 w-4 animate-bounce-x" />
